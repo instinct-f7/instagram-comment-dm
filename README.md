@@ -93,6 +93,8 @@ returns a clear error instead of a thumbnail.
 | `INSTAGRAM_GRAPH_API_VERSION` | no | Defaults to `v21.0`. |
 | `INSTAGRAM_GRAPH_API_BASE` | no | Full override of the Graph base URL. Only used by the offline test harness; leave empty in production. |
 | `LOG_LEVEL` | no | `INFO` by default. |
+| `APP_AUTH_PASSWORD` | no | Turns on the HTTP Basic gate for the whole app. Leave it unset and the app is open to anyone with the URL, which is only acceptable on your own machine. |
+| `APP_AUTH_USERNAME` | no | Username for that gate. Defaults to `admin`. |
 
 Generate a verify token with:
 
@@ -501,6 +503,17 @@ Graph API (`POST /{comment-id}/replies`, `POST /{ig-user-id}/messages`,
 
 ## Security notes
 
+- **The app is behind one shared password.** Set `APP_AUTH_PASSWORD` (and optionally
+  `APP_AUTH_USERNAME`, default `admin`) and every path, including `/dashboard`, `/api/*`
+  and `/webhook/instagram`, answers `401` until the browser or client sends that HTTP
+  Basic credential. Only `/health` stays open so a platform healthcheck keeps working.
+  With the variable unset the app is wide open, so always set it on a public host.
+- **The gate and Meta's webhook do not mix.** Meta's webhook configuration has no field
+  for a username and password, and it will not put them in the callback URL, so a gated
+  `/webhook/instagram` returns `401` to every real delivery and the verification step in
+  the App Dashboard fails. Pick one: either leave `APP_AUTH_PASSWORD` unset and accept
+  that the dashboard is public, or keep the gate and stop using Meta's callback on this
+  deployment. The webhook is already protected on its own by the HMAC signature below.
 - Every webhook POST is verified with HMAC-SHA256 over the raw body. No secret, no
   service.
 - The verify token, the app secret and the access token live in `.env` or the database,
