@@ -62,7 +62,10 @@ class BasicAuthGate:
 
         password = (os.getenv("APP_AUTH_PASSWORD") or "").strip()
         path = scope.get("path") or ""
-        if not password or path == "/health":
+        # /health stays open so a platform healthcheck keeps working.
+        # /webhook/* authenticates itself with the X-Hub-Signature-256 HMAC and
+        # Meta cannot send Basic credentials, so those paths skip the gate.
+        if not password or path == "/health" or path.startswith("/webhook/"):
             await self.app(scope, receive, send)
             return
 
@@ -130,7 +133,7 @@ def health():
 def on_startup():
     log.info("Database ready: %s", engine.url.render_as_string(hide_password=True))
     if (os.getenv("APP_AUTH_PASSWORD") or "").strip():
-        log.info("HTTP Basic gate is ON (user %r)", os.getenv("APP_AUTH_USERNAME", "admin"))
+        log.info("HTTP Basic gate is ON (user %r); /health and /webhook/* are exempt", os.getenv("APP_AUTH_USERNAME", "admin"))
     else:
         log.warning("APP_AUTH_PASSWORD is not set - the whole app is open to anyone with the URL")
     if not os.getenv("WEBHOOK_VERIFY_TOKEN"):
