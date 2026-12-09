@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Settings · Instagram Comment → DM{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Settings</h1>
+    <p class="page-sub">The Instagram credentials this app uses for every Graph API call. They are stored in the app database and are never sent back to the browser in full.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">Instagram credentials</h2>
+      <p class="card-sub">Create the app at developers.facebook.com, then copy the values here. The README walks through each step.</p>
+    </div>
+    <div class="card-body">
+      <form id="settings-form" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="access_token">Instagram user access token</label>
+          <div class="input-group">
+            <input class="input" type="password" id="access_token" name="access_token" placeholder="Paste the long-lived token" spellcheck="false">
+            <button class="btn btn-ghost btn-sm reveal" type="button" id="reveal-token" aria-label="Show token">Show</button>
+          </div>
+          <p class="hint">Long-lived tokens last about 60 days. Leave blank to keep the token already saved.</p>
+        </div>
+
+        <div class="field">
+          <label for="page_id">Facebook page ID</label>
+          <input class="input" type="text" id="page_id" name="page_id" placeholder="e.g. 102938475610293" inputmode="numeric" spellcheck="false">
+          <p class="hint">The Facebook page connected to the Instagram professional account.</p>
+        </div>
+
+        <div class="field">
+          <label for="instagram_business_account_id">Instagram business account ID</label>
+          <input class="input" type="text" id="instagram_business_account_id" name="instagram_business_account_id" placeholder="e.g. 17841400000000000" inputmode="numeric" spellcheck="false">
+          <p class="hint">Used as the sender of every DM. Read it from the page's <code>instagram_business_account</code> field.</p>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save settings</button>
+          <span class="muted-note" id="save-note"></span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Saved values</h2>
+        <p class="card-sub">What the server is currently using.</p>
+      </div>
+      <div class="card-body">
+        <div class="kv"><span>Access token</span><span id="status-token" class="value-muted">loading…</span></div>
+        <div class="kv"><span>Page ID</span><span id="status-page" class="value-muted">loading…</span></div>
+        <div class="kv"><span>Instagram account</span><span id="status-ig" class="value-muted">loading…</span></div>
+        <div class="kv"><span>Token source</span><span id="status-source" class="value-muted">loading…</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Webhook</h2>
+        <p class="card-sub">Point the Instagram webhook at this endpoint.</p>
+      </div>
+      <div class="card-body">
+        <div class="kv kv-stack">
+          <span>Callback URL</span>
+          <code class="url">{{ webhook_public_url }}</code>
+        </div>
+        <div class="kv"><span>Verify token</span>
+          {% if verify_token_set %}<span class="badge is-active"><span class="dot"></span>set</span>{% else %}<span class="badge is-inactive"><span class="dot"></span>missing</span>{% endif %}
+        </div>
+        <div class="kv"><span>App secret</span>
+          {% if app_secret_set %}<span class="badge is-active"><span class="dot"></span>set</span>{% else %}<span class="badge is-inactive"><span class="dot"></span>missing</span>{% endif %}
+        </div>
+        <p class="hint">Both come from <code>.env</code>. Every webhook call must carry a valid <code>X-Hub-Signature-256</code> header or it is rejected.</p>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/settings.js"></script>
+{% endblock %}

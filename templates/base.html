@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Instagram Automation{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23e1306c'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/dashboard">
+        <span class="brand-mark">IG</span>
+        <span class="brand-text">Comment&nbsp;&rarr;&nbsp;DM<small>Automation console</small></span>
+      </a>
+      <nav class="nav">
+        <a class="nav-link {{ 'is-active' if active == 'settings' else '' }}" href="/dashboard">Settings</a>
+        <a class="nav-link {{ 'is-active' if active == 'campaigns' else '' }}" href="/dashboard/campaigns">Campaigns</a>
+      </nav>
+      <div class="topbar-right">
+        <span class="pill" id="health-pill"><span class="dot"></span>checking API</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

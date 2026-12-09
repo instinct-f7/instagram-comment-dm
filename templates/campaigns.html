@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Campaigns · Instagram Comment → DM{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Campaigns</h1>
+    <p class="page-sub">Each campaign watches one Instagram post. When a comment contains any of its keywords, the app replies publicly and sends the commenter a DM.</p>
+  </div>
+  <a class="btn btn-primary" href="/dashboard/campaigns/new">New campaign</a>
+</div>
+
+<section class="card">
+  {% if campaigns %}
+  <div class="table-wrap">
+    <table class="table" id="campaign-table">
+      <thead>
+        <tr>
+          <th>Post</th>
+          <th>Keywords</th>
+          <th>Status</th>
+          <th class="right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for campaign in campaigns %}
+        <tr data-campaign-id="{{ campaign.id }}">
+          <td>
+            <div class="mono">{{ campaign.post_id }}</div>
+            <div class="cell-sub">{{ campaign.dm_message[:64] }}{% if campaign.dm_message|length > 64 %}…{% endif %}</div>
+          </td>
+          <td>
+            <div class="chips">
+              {% for keyword in campaign.keyword_list() %}
+              <span class="chip">{{ keyword }}</span>
+              {% endfor %}
+            </div>
+          </td>
+          <td>
+            <span class="badge {{ 'is-active' if campaign.is_active else 'is-inactive' }}" data-role="badge">
+              <span class="dot"></span>{{ 'Active' if campaign.is_active else 'Paused' }}
+            </span>
+          </td>
+          <td class="row-actions">
+            <label class="switch" title="Turn this campaign on or off">
+              <input type="checkbox" data-role="toggle" {{ 'checked' if campaign.is_active }} aria-label="Campaign active">
+              <span class="track"></span>
+            </label>
+            <a class="btn btn-sm btn-ghost" href="/dashboard/campaigns/{{ campaign.id }}/edit">Edit</a>
+            <button class="btn btn-sm btn-danger" type="button" data-role="delete">Delete</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% set total = campaigns|length %}
+  {% set active_count = campaigns|selectattr('is_active')|list|length %}
+  <div class="table-foot">
+    <span>{{ total }} campaign{{ '' if total == 1 else 's' }} &middot; {{ active_count }} active &middot; {{ total - active_count }} paused</span>
+    <span>Keyword match is case-insensitive</span>
+  </div>
+  {% else %}
+  <div class="empty">
+    <h3>No campaigns yet</h3>
+    <p>Add the post you want to watch, the keywords that should trigger it, and the two messages to send.</p>
+    <a class="btn btn-primary" href="/dashboard/campaigns/new">Create the first campaign</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/campaigns.js"></script>
+{% endblock %}

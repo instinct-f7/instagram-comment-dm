@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit campaign' if mode == 'edit' else 'New campaign' }} · Instagram Comment → DM{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="crumbs"><a href="/dashboard/campaigns">Campaigns</a><span>/</span>{{ 'Edit' if mode == 'edit' else 'New' }}</p>
+    <h1 class="page-title">{{ 'Edit campaign' if mode == 'edit' else 'New campaign' }}</h1>
+    <p class="page-sub">One post, one keyword list, one public reply and one DM. Keywords are matched case-insensitively anywhere inside the comment.</p>
+  </div>
+</div>
+
+<div class="grid-2 grid-form">
+  <section class="card">
+    <div class="card-body">
+      <form id="campaign-form"
+            data-mode="{{ mode }}"
+            data-campaign-id="{{ campaign.id if campaign else '' }}"
+            novalidate>
+        <div class="field">
+          <label for="post_id">Post ID</label>
+          <input class="input" type="text" id="post_id" name="post_id" placeholder="17912345678901234"
+                 value="{{ campaign.post_id if campaign else '' }}" inputmode="numeric" spellcheck="false" required>
+          <p class="hint">The numeric media ID of the Instagram video. Leave the field and the preview loads from Instagram.</p>
+        </div>
+
+        <div class="field">
+          <label for="keywords">Trigger keywords</label>
+          <input class="input" type="text" id="keywords" name="keywords" placeholder="link, price, السعر"
+                 value="{{ campaign.keywords if campaign else '' }}" spellcheck="false" required>
+          <p class="hint">Comma separated. A partial, case-insensitive match is enough.</p>
+        </div>
+
+        <div class="field">
+          <label for="comment_reply">Public comment reply</label>
+          <textarea class="textarea" id="comment_reply" name="comment_reply" rows="3" required
+                    placeholder="Sent back as a reply under the comment.">{{ campaign.comment_reply if campaign else '' }}</textarea>
+        </div>
+
+        <div class="field">
+          <label for="dm_message">Direct message</label>
+          <textarea class="textarea" id="dm_message" name="dm_message" rows="4" required
+                    placeholder="Sent to the commenter in private.">{{ campaign.dm_message if campaign else '' }}</textarea>
+        </div>
+
+        <div class="field field-inline">
+          <label class="switch">
+            <input type="checkbox" id="is_active" name="is_active" {{ 'checked' if (not campaign or campaign.is_active) }}>
+            <span class="track"></span>
+          </label>
+          <div>
+            <div class="inline-label">Campaign active</div>
+            <p class="hint">Paused campaigns keep their settings and stop firing.</p>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="submit-btn">{{ 'Save changes' if mode == 'edit' else 'Create campaign' }}</button>
+          <a class="btn btn-ghost" href="/dashboard/campaigns">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <aside class="card preview-card">
+    <div class="card-head">
+      <h2 class="card-title">Post preview</h2>
+      <p class="card-sub">Fetched from the Instagram Graph API so you can confirm it is the right video.</p>
+    </div>
+    <div class="card-body">
+      <div class="preview-media" id="post-preview">
+        <div class="preview-empty">Enter a Post ID to load the post.</div>
+      </div>
+      <div class="post-meta" id="post-meta"></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/campaign-form.js"></script>
+{% endblock %}
